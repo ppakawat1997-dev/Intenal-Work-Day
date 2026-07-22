@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
 <style>
   :root{
-    --bg:#f3ecd9; --card:#fdfaf2; --border:#e7ddc6; --text:#272119; --text2:#6f665a; --text3:#a89e8b;
-    --accent:#6d28d9; --accent-hover:#5b21b6; --accent-light:#efe9fb; --accent-mid:#c4b5fd;
-    --green:#16a34a; --green-light:#e7f5ea; --amber:#c2790a; --amber-light:#f7ecd6;
-    --red:#dc2626; --red-light:#fbe6e2; --blue:#2563eb; --blue-light:#e6edf7;
-    --shadow:0 1px 3px rgba(60,48,24,.07),0 8px 24px rgba(60,48,24,.08);
+    --bg:#f6f4fa; --card:#ffffff; --border:#e0dce8; --text:#17151c; --text2:#6b6577; --text3:#a49dae;
+    --accent:#6d28d9; --accent-hover:#5b21b6; --accent-light:#ede9fe; --accent-mid:#c4b5fd;
+    --green:#16a34a; --green-light:#e6f7ec; --amber:#d97706; --amber-light:#fef3e2;
+    --red:#dc2626; --red-light:#fde8e8; --blue:#2563eb; --blue-light:#e0ecfd;
+    --shadow:0 1px 3px rgba(23,21,28,.06),0 8px 24px rgba(23,21,28,.06);
   }
   [data-theme="dark"]{
     --bg:#0e0b14; --card:#1a1523; --border:#332b42; --text:#f2eff7; --text2:#a49dae; --text3:#6b6577;
@@ -25,15 +25,33 @@
   *{box-sizing:border-box; font-family:"Segoe UI",-apple-system,Roboto,Arial,sans-serif;}
   html{color-scheme:light;}
   html[data-theme="dark"]{color-scheme:dark;}
-  body{margin:0; background-color:var(--bg); color:var(--text); transition:background-color .2s,color .2s;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='fib'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23fib)' opacity='0.09'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23grain)' opacity='0.05'/%3E%3C/svg%3E");
-    background-repeat:repeat; background-attachment:fixed;}
-  html[data-theme="dark"] body{background-image:none;}
+  body{margin:0; background:var(--bg); color:var(--text); transition:background-color .2s,color .2s;}
   input::placeholder, textarea::placeholder{color:var(--text3);}
   select{color-scheme:inherit;}
   .app{display:flex; min-height:100vh;}
+
+  /* Login gate */
+  #loginGate{position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:20px;
+    background:radial-gradient(circle at 30% 15%, #efe7ff, #f6f4fa 62%);}
+  html[data-theme="dark"] #loginGate{background:radial-gradient(circle at 30% 15%, #241b3d, #0e0b14 62%);}
+  .login-card{background:var(--card); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); width:100%; max-width:384px; padding:34px 30px 30px;}
+  .login-card .thoth-logo{justify-content:center; margin-bottom:16px;}
+  .login-title{font-size:15px; font-weight:600; text-align:center; margin:0 0 3px;}
+  .login-sub{font-size:12px; color:var(--text2); text-align:center; margin:0 0 22px;}
+  .login-card .field{margin-bottom:14px;}
+  .login-card .btn-primary{width:100%; justify-content:center; margin-top:8px; padding:11px;}
+  .lg-error{display:none; color:var(--red); font-size:12px; margin:-4px 0 12px;}
+
+  /* THOTH brand mark */
+  .thoth-logo{display:flex; align-items:center; gap:11px;}
+  .thoth-logo svg{height:42px; width:auto; display:block; flex-shrink:0;}
+  .thoth-word{font-size:24px; font-weight:800; letter-spacing:1.5px; color:var(--text);}
+
+  /* Signed-in user box */
+  .user-box{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text2); margin-bottom:10px;}
+  .user-box #userEmail{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .logout-btn{background:none; border:none; color:var(--text3); cursor:pointer; font-size:15px; padding:2px; line-height:1;}
+  .logout-btn:hover{color:var(--red);}
 
   /* Sidebar */
   .sidebar{width:225px; background:var(--card); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; position:sticky; top:0; height:100vh;}
@@ -223,21 +241,61 @@
 </style>
 </head>
 <body>
-<div class="app">
+
+<!-- Login gate -->
+<div id="loginGate" style="display:flex">
+  <div class="login-card">
+    <div class="thoth-logo">
+      <svg viewBox="0 0 104 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="tg1" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#e5178f"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b9df6"/>
+        </linearGradient></defs>
+        <g fill="url(#tg1)">
+          <path d="M6,28 L24,20 L24,68 L6,60 Z"/>
+          <path d="M38,16 L52,12 L52,76 L38,72 Z"/>
+          <path d="M76,12 L90,16 L90,72 L76,76 Z"/>
+          <path d="M52,38 L76,38 L76,50 L52,50 Z"/>
+        </g>
+      </svg>
+      <span class="thoth-word">THOTH AI</span>
+    </div>
+    <div class="login-title">Internal CDD Pools</div>
+    <div class="login-sub">กรุณาเข้าสู่ระบบเพื่อใช้งาน</div>
+    <div class="field"><label>อีเมล *</label><input id="lgEmail" type="email" placeholder="name@email.com" autocomplete="email"></div>
+    <div class="field"><label>รหัสผ่าน *</label><input id="lgPass" type="password" placeholder="••••••" autocomplete="current-password"></div>
+    <div class="lg-error" id="lgError"></div>
+    <button class="btn btn-primary" id="lgBtn"><i class="ti ti-login"></i> เข้าสู่ระบบ</button>
+  </div>
+</div>
+
+<div class="app" style="display:none">
 
   <!-- Sidebar -->
   <div class="sidebar">
-    <div class="logo"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#6d28d9"/><path d="M30 38h40M30 52h40M30 66h26" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg> <span>Internal CDD Pools</span></div>
+    <div class="logo thoth-logo">
+      <svg viewBox="0 0 104 88" style="height:26px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><linearGradient id="tg2" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#e5178f"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b9df6"/>
+        </linearGradient></defs>
+        <g fill="url(#tg2)">
+          <path d="M6,28 L24,20 L24,68 L6,60 Z"/><path d="M38,16 L52,12 L52,76 L38,72 Z"/>
+          <path d="M76,12 L90,16 L90,72 L76,76 Z"/><path d="M52,38 L76,38 L76,50 L52,50 Z"/>
+        </g>
+      </svg>
+      <span class="thoth-word" style="font-size:16px">THOTH AI</span></div>
     <div class="nav">
       <div class="nav-item active" data-view="dashboard"><i class="ti ti-layout-dashboard"></i> <span>Dashboard</span></div>
       <div class="nav-item" data-view="candidates"><i class="ti ti-users"></i> <span>Candidates</span></div>
       <div class="nav-item" data-view="bank"><i class="ti ti-list-details"></i> <span>Scoring Rubric</span></div>
+      <div class="nav-item" data-view="access"><i class="ti ti-user-shield"></i> <span>Access Log</span></div>
       <div class="nav-sep"></div>
       <div class="nav-item" onclick="importJSON()"><i class="ti ti-file-import"></i> <span>Import</span></div>
       <div class="nav-item" onclick="exportJSON()"><i class="ti ti-file-export"></i> <span>Export</span></div>
       <div class="nav-item" id="themeToggle"><i class="ti ti-moon" id="themeIcon"></i> <span id="themeLabel">Dark mode</span></div>
     </div>
     <div class="sidebar-footer">
+      <div class="user-box"><i class="ti ti-user-circle"></i> <span id="userEmail"></span>
+        <button class="logout-btn" onclick="logout()" title="ออกจากระบบ"><i class="ti ti-logout"></i></button></div>
       <div class="sync-row"><div class="sync-dot" id="syncDot"></div> <span id="syncText">Connecting…</span></div>
     </div>
   </div>
@@ -299,6 +357,9 @@
 
     <!-- Scoring rubric view -->
     <div id="view-bank" style="display:none;"></div>
+
+    <!-- Access log view -->
+    <div id="view-access" style="display:none;"></div>
   </div>
 </div>
 
@@ -465,13 +526,14 @@ const firebaseConfig = {
   appId: "1:1088313132252:web:ad8058e7b118e1c0d8e019",
   measurementId: "G-J5V8Q9XC89"
 };
-let db=null, HIRE_DOC=null, firebaseReady=false;
+let db=null, HIRE_DOC=null, ACCESS_COL=null, firebaseReady=false;
 let isApplyingRemote=false, saveTimer=null, initialLoadComplete=false;
 try{
   if(typeof firebase !== 'undefined'){
     firebase.initializeApp(firebaseConfig);
     db = firebase.firestore();
     HIRE_DOC = db.collection('hobi').doc('cdd_pools');
+    ACCESS_COL = HIRE_DOC.collection('access_logs');
     firebaseReady = true;
   }
 }catch(e){ console.error('Firebase init failed:', e); }
@@ -558,23 +620,26 @@ function fmtScore(v){ return v==null ? '—' : (Math.round(v*100)/100).toFixed(2
 function fmt2(v){ return v==null ? '—' : (Math.round(v*100)/100).toFixed(2); }
 function pct(w){ return Math.round(w*100)+'%'; }
 function fmtDate(ts){ if(!ts) return ''; return new Date(ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}); }
+function fmtDateTime(ts){ if(!ts) return ''; return new Date(ts).toLocaleString('en-GB',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }
 
 /* ================= Views ================= */
 let currentView='dashboard', currentDetailId=null;
 function showView(name){
   currentView=name;
   document.querySelectorAll('.nav-item[data-view]').forEach(i=>i.classList.toggle('active', i.dataset.view===name));
-  ['dashboard','candidates','detail','bank'].forEach(v=> document.getElementById('view-'+v).style.display = v===name?'':'none');
+  ['dashboard','candidates','detail','bank','access'].forEach(v=> document.getElementById('view-'+v).style.display = v===name?'':'none');
   const titles={
     dashboard:['Dashboard','Overview of all candidate interview scores'],
     candidates:['Candidates','Candidate list with weighted QA scores'],
     bank:['Scoring Rubric','QA scoring criteria, weights, levels and recommendations'],
+    access:['Access Log','ผู้ที่เข้าสู่ระบบเพื่อดูข้อมูล'],
     detail:['Candidate Detail',''],
   };
   if(titles[name]){ document.getElementById('pageTitle').textContent=titles[name][0]; document.getElementById('pageSub').textContent=titles[name][1]; }
   if(name==='dashboard') renderDashboard();
   if(name==='candidates') renderCandidates();
   if(name==='bank') renderBank();
+  if(name==='access') renderAccessLog();
 }
 document.querySelectorAll('.nav-item[data-view]').forEach(i=> i.onclick=()=>showView(i.dataset.view));
 function rerenderCurrent(){
@@ -705,7 +770,7 @@ function openDetail(id){
     </div>`;
   document.getElementById('pageTitle').textContent=c.name;
   document.getElementById('pageSub').textContent='Details and interview scores';
-  ['dashboard','candidates','detail','bank'].forEach(x=> document.getElementById('view-'+x).style.display = x==='detail'?'':'none');
+  ['dashboard','candidates','detail','bank','access'].forEach(x=> document.getElementById('view-'+x).style.display = x==='detail'?'':'none');
   document.querySelectorAll('.nav-item[data-view]').forEach(i=>i.classList.remove('active'));
 }
 
@@ -764,6 +829,35 @@ function renderBank(){
     <div class="scale-legend" style="margin-top:14px">
       <b>1</b> Unsatisfactory &nbsp;·&nbsp; <b>2</b> Below Standard &nbsp;·&nbsp; <b>3</b> Acceptable &nbsp;·&nbsp; <b>4</b> Strong &nbsp;·&nbsp; <b>5</b> Outstanding
     </div>`;
+}
+
+/* ================= Access log view ================= */
+function renderAccessLog(){
+  const el=document.getElementById('view-access');
+  el.innerHTML=`<div class="panel">
+    <h3 style="display:flex;justify-content:space-between;align-items:center">
+      <span><i class="ti ti-user-shield" style="color:var(--accent)"></i> ผู้เข้าใช้งาน (Access Log)</span>
+      <button class="btn btn-sm" onclick="renderAccessLog()"><i class="ti ti-refresh"></i> รีเฟรช</button>
+    </h3>
+    <div id="alBody"><div class="empty"><i class="ti ti-loader-2"></i>กำลังโหลด…</div></div>
+  </div>`;
+  const body=document.getElementById('alBody');
+  if(!ACCESS_COL){ body.innerHTML='<div class="empty"><i class="ti ti-wifi-off"></i>ต้องเชื่อมต่อออนไลน์ (Firebase) จึงจะดูบันทึกได้</div>'; return; }
+  ACCESS_COL.orderBy('ts','desc').limit(300).get().then(snap=>{
+    const rows=[]; snap.forEach(d=>rows.push(d.data()));
+    if(!rows.length){ body.innerHTML='<div class="empty"><i class="ti ti-user-off"></i>ยังไม่มีบันทึกการเข้าใช้งาน</div>'; return; }
+    body.innerHTML=`<div class="list">
+      <div class="list-header" style="grid-template-columns:40px 1fr 170px">
+        <span class="c">#</span><span>อีเมล</span><span>เวลาเข้าใช้งาน</span>
+      </div>
+      ${rows.map((r,i)=>`<div class="cand-row" style="grid-template-columns:40px 1fr 170px;cursor:default">
+        <div class="cand-num">${i+1}</div>
+        <div><div class="cand-name">${esc(r.email||'—')}</div><div class="cand-sub">${esc((r.ua||'').slice(0,64))}</div></div>
+        <div class="cell">${fmtDateTime(r.ts)}</div>
+      </div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:10px">รวม ${rows.length} รายการล่าสุด</div>`;
+  }).catch(e=>{ body.innerHTML='<div class="empty">โหลดบันทึกไม่สำเร็จ: '+esc(e.message)+'</div>'; });
 }
 
 /* ================= Candidate modal ================= */
@@ -989,6 +1083,37 @@ function applyTheme(t){
 let savedTheme='light'; try{ savedTheme=localStorage.getItem('cdd-theme')||'light'; }catch(e){}
 applyTheme(savedTheme);
 document.getElementById('themeToggle').onclick=()=> applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ================= Auth gate ================= */
+const ACCESS_PASSWORD = '989990';
+function isAuthed(){ try{ return sessionStorage.getItem('thoth_auth')==='1'; }catch(e){ return false; } }
+function currentEmail(){ try{ return sessionStorage.getItem('thoth_email')||''; }catch(e){ return ''; } }
+function showGate(show){
+  document.getElementById('loginGate').style.display = show ? 'flex' : 'none';
+  document.querySelector('.app').style.display = show ? 'none' : 'flex';
+}
+function updateUserBox(){ const el=document.getElementById('userEmail'); if(el){ el.textContent=currentEmail(); el.title=currentEmail(); } }
+function recordAccess(email){
+  const entry={ email, ts:Date.now(), ua:(navigator.userAgent||'').slice(0,180) };
+  if(ACCESS_COL){ ACCESS_COL.add(entry).catch(e=>console.error('access log failed', e)); }
+}
+function doLogin(){
+  const email=(document.getElementById('lgEmail').value||'').trim();
+  const pw=(document.getElementById('lgPass').value||'');
+  const err=document.getElementById('lgError');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent='กรุณากรอกอีเมลให้ถูกต้อง'; err.style.display='block'; return; }
+  if(pw!==ACCESS_PASSWORD){ err.textContent='รหัสผ่านไม่ถูกต้อง'; err.style.display='block'; document.getElementById('lgPass').value=''; return; }
+  try{ sessionStorage.setItem('thoth_auth','1'); sessionStorage.setItem('thoth_email',email); }catch(e){}
+  err.style.display='none';
+  recordAccess(email);
+  showGate(false);
+  updateUserBox();
+}
+function logout(){ try{ sessionStorage.removeItem('thoth_auth'); }catch(e){} document.getElementById('lgPass').value=''; showGate(true); }
+document.getElementById('lgBtn').onclick=doLogin;
+document.getElementById('lgEmail').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('lgPass').focus(); });
+document.getElementById('lgPass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+if(isAuthed()){ showGate(false); updateUserBox(); } else { showGate(true); document.getElementById('lgEmail').focus(); }
 
 /* ================= Init ================= */
 showView('dashboard');
