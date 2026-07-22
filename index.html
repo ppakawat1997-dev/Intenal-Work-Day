@@ -248,15 +248,15 @@
 <div id="loginGate" style="display:flex">
   <div class="login-card">
     <div class="thoth-logo">
-      <svg viewBox="0 0 104 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg viewBox="0 0 100 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="tg1" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#e5178f"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b9df6"/>
+          <stop offset="0" stop-color="#ec1e9c"/><stop offset=".48" stop-color="#a855f7"/><stop offset="1" stop-color="#4aa3f0"/>
         </linearGradient></defs>
         <g fill="url(#tg1)">
-          <path d="M6,28 L24,20 L24,68 L6,60 Z"/>
-          <path d="M38,16 L52,12 L52,76 L38,72 Z"/>
-          <path d="M76,12 L90,16 L90,72 L76,76 Z"/>
-          <path d="M52,38 L76,38 L76,50 L52,50 Z"/>
+          <path d="M26,20 L26,76 L8,68 L16,48 L8,28 Z"/>
+          <path d="M40,16 L54,12 L54,84 L40,80 Z"/>
+          <path d="M78,12 L92,16 L92,80 L78,84 Z"/>
+          <path d="M54,42 L78,42 L78,54 L54,54 Z"/>
         </g>
       </svg>
       <span class="thoth-word">THOTH AI</span>
@@ -276,13 +276,13 @@
   <!-- Sidebar -->
   <div class="sidebar">
     <div class="logo thoth-logo">
-      <svg viewBox="0 0 104 88" style="height:26px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg viewBox="0 0 100 96" style="height:26px" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs><linearGradient id="tg2" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#e5178f"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#3b9df6"/>
+          <stop offset="0" stop-color="#ec1e9c"/><stop offset=".48" stop-color="#a855f7"/><stop offset="1" stop-color="#4aa3f0"/>
         </linearGradient></defs>
         <g fill="url(#tg2)">
-          <path d="M6,28 L24,20 L24,68 L6,60 Z"/><path d="M38,16 L52,12 L52,76 L38,72 Z"/>
-          <path d="M76,12 L90,16 L90,72 L76,76 Z"/><path d="M52,38 L76,38 L76,50 L52,50 Z"/>
+          <path d="M26,20 L26,76 L8,68 L16,48 L8,28 Z"/><path d="M40,16 L54,12 L54,84 L40,80 Z"/>
+          <path d="M78,12 L92,16 L92,80 L78,84 Z"/><path d="M54,42 L78,42 L78,54 L54,54 Z"/>
         </g>
       </svg>
       <span class="thoth-word" style="font-size:16px">THOTH AI</span></div>
@@ -451,7 +451,10 @@
           </div>
         </div>
       </div>
-      <div class="field"><label>Comments (strengths / areas to improve)</label><textarea id="scComment" placeholder="Interviewer's summary..."></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>จุดแข็ง (Strengths)</label><textarea id="scStrength" placeholder="สิ่งที่ผู้สมัครทำได้ดี / จุดเด่น..."></textarea></div>
+        <div class="field"><label>สิ่งที่ต้องพัฒนา (Focused Area)</label><textarea id="scFocus" placeholder="จุดที่ควรพัฒนา / ต้องโค้ชเพิ่ม..."></textarea></div>
+      </div>
     </div>
     <div class="modal-foot">
       <div class="live-overall">Weighted Score: <b id="scLiveOverall">—</b> <span id="scLiveVerdict"></span></div>
@@ -800,6 +803,8 @@ function scorecardHtml(candId,s){
       ${s.night!=null?`<span class="sc-chip">Overnight <b>${s.night?'✓':'✗'}</b></span>`:''}
       ${s.ot!=null?`<span class="sc-chip">OT <b>${s.ot?'✓':'✗'}</b></span>`:''}
     </div>
+    ${s.strength?`<div class="sc-comment"><b style="color:var(--green)">จุดแข็ง:</b> ${esc(s.strength)}</div>`:''}
+    ${s.focus?`<div class="sc-comment"><b style="color:var(--amber)">ต้องพัฒนา:</b> ${esc(s.focus)}</div>`:''}
     ${s.comment?`<div class="sc-comment">${esc(s.comment)}</div>`:''}
     ${detailRows?`<details class="sc-details"><summary>View weighted breakdown</summary>${detailRows}</details>`:''}
   </div>`;
@@ -910,7 +915,8 @@ function openScoreModal(candId){
   document.getElementById('scCandId').value=candId;
   document.getElementById('scoreModalSub').textContent='Candidate: '+c.name+' · '+c.position;
   document.getElementById('scInterviewer').value='';
-  document.getElementById('scComment').value='';
+  document.getElementById('scStrength').value='';
+  document.getElementById('scFocus').value='';
   document.getElementById('scRound').selectedIndex=0;
   scDraft={sections:{}, night:null, ot:null};
 
@@ -993,7 +999,8 @@ function saveScorecard(){
     date:Date.now(),
     sections:scDraft.sections,
     night:scDraft.night, ot:scDraft.ot,
-    comment:document.getElementById('scComment').value.trim(),
+    strength:document.getElementById('scStrength').value.trim(),
+    focus:document.getElementById('scFocus').value.trim(),
     durationSec:Math.floor((Date.now()-scStart)/1000),
   });
   c.updatedAt=Date.now();
@@ -1054,11 +1061,11 @@ document.getElementById('importFile').addEventListener('change', e=>{
 function exportCSV(){
   const head=['Candidate','Position','Team','Stage','Interviewer','Round','Date',
     ...CRITERIA.map(cr=>`${cr.name} (${pct(cr.weight)})`),
-    'Weighted Total','Level','Recommendation','Overnight','OT','Comments'];
+    'Weighted Total','Level','Recommendation','Overnight','OT','Strengths','Focused Area'];
   const rows=[head];
   candidates.forEach(c=>{
     if(!(c.scorecards||[]).length){
-      rows.push([c.name,c.position,c.dept||'',stageLabel(c.stage),'','','',...CRITERIA.map(()=>''),'','','','','','']);
+      rows.push([c.name,c.position,c.dept||'',stageLabel(c.stage),'','','',...CRITERIA.map(()=>''),'','','','','','','']);
       return;
     }
     c.scorecards.forEach(s=>{
@@ -1068,7 +1075,7 @@ function exportCSV(){
         ...CRITERIA.map(cr=>s.sections?.[cr.key]?.score??''),
         ov==null?'':ov.toFixed(2), vd?vd.level:'', vd?vd.rec:'',
         s.night==null?'':(s.night?'Yes':'No'), s.ot==null?'':(s.ot?'Yes':'No'),
-        s.comment||'',
+        s.strength||s.comment||'', s.focus||'',
       ]);
     });
   });
