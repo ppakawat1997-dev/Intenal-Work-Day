@@ -290,7 +290,8 @@
       <div class="nav-item" id="themeToggle"><i class="ti ti-moon" id="themeIcon"></i> <span id="themeLabel">Dark mode</span></div>
     </div>
     <div class="sidebar-footer">
-      <div class="user-box"><i class="ti ti-user-circle"></i> <span id="userEmail"></span>
+      <div class="user-box"><i class="ti ti-user-circle"></i> <span id="userEmail" onclick="setDisplayName()" style="cursor:pointer" title="คลิกเพื่อเปลี่ยนชื่อที่แสดง"></span>
+        <button class="logout-btn" onclick="setDisplayName()" title="เปลี่ยนชื่อที่แสดง"><i class="ti ti-edit"></i></button>
         <button class="logout-btn" onclick="logout()" title="ออกจากระบบ"><i class="ti ti-logout"></i></button></div>
       <div class="sync-row"><div class="sync-dot" id="syncDot"></div> <span id="syncText">Connecting…</span></div>
     </div>
@@ -788,6 +789,7 @@ function scorecardHtml(candId,s){
       <div style="display:flex;align-items:center;gap:8px">
         ${vd?`<span class="verdict v-${vd.k}">${vd.level}</span>`:''}
         <span class="score-pill ${scoreClass(ov)}">${fmtScore(ov)}</span>
+        <button class="sc-del" title="แก้ชื่อผู้สัมภาษณ์" onclick="editInterviewer(${candId},${s.id})"><i class="ti ti-edit"></i></button>
         <button class="sc-del" title="Delete" onclick="deleteScorecard(${candId},${s.id})"><i class="ti ti-trash"></i></button>
       </div>
     </div>
@@ -909,7 +911,7 @@ function openScoreModal(candId){
   const c=candidates.find(x=>x.id===candId); if(!c) return;
   document.getElementById('scCandId').value=candId;
   document.getElementById('scoreModalSub').textContent='Candidate: '+c.name+' · '+c.position;
-  document.getElementById('scInterviewer').value='';
+  document.getElementById('scInterviewer').value=displayName();
   document.getElementById('scStrength').value='';
   document.getElementById('scFocus').value='';
   document.getElementById('scRound').selectedIndex=0;
@@ -1008,6 +1010,15 @@ function deleteScorecard(candId,scId){
   c.updatedAt=Date.now();
   saveData(); openDetail(candId);
 }
+function editInterviewer(candId,scId){
+  const c=candidates.find(x=>x.id===candId); if(!c) return;
+  const s=(c.scorecards||[]).find(x=>x.id===scId); if(!s) return;
+  const v=prompt('ชื่อผู้สัมภาษณ์ (Interviewer):', s.interviewer||'');
+  if(v==null) return;
+  const name=v.trim(); if(!name){ alert('กรุณากรอกชื่อผู้สัมภาษณ์'); return; }
+  s.interviewer=name; c.updatedAt=Date.now();
+  saveData(); openDetail(candId);
+}
 
 function closeModal(id){
   document.getElementById(id).classList.remove('open');
@@ -1097,7 +1108,18 @@ function showGate(show){
   document.querySelector('.app').style.display = show ? 'none' : 'flex';
 }
 function showAuthError(msg){ const e=document.getElementById('lgError'); e.textContent=msg; e.style.display='block'; }
-function updateUserBox(email){ const el=document.getElementById('userEmail'); if(el){ el.textContent=email||''; el.title=email||''; } }
+function displayName(){
+  try{ const c=(localStorage.getItem('thoth_displayname')||'').trim(); if(c) return c; }catch(e){}
+  if(auth && auth.currentUser) return auth.currentUser.displayName || auth.currentUser.email || '';
+  return '';
+}
+function setDisplayName(){
+  const v=prompt('ตั้งชื่อที่จะแสดง (Display name):', displayName());
+  if(v==null) return;
+  try{ localStorage.setItem('thoth_displayname', v.trim()); }catch(e){}
+  updateUserBox();
+}
+function updateUserBox(){ const el=document.getElementById('userEmail'); const n=displayName(); if(el){ el.textContent=n; el.title=n; } }
 function recordAccess(user){
   if(!ACCESS_COL || !user) return;
   ACCESS_COL.add({ email:user.email||'', name:user.displayName||'', uid:user.uid||'', ts:Date.now(), ua:(navigator.userAgent||'').slice(0,180) })
@@ -1121,7 +1143,7 @@ document.getElementById('lgGoogle').onclick=signInGoogle;
 if(auth){
   auth.onAuthStateChanged(user=>{
     if(user){
-      updateUserBox(user.email);
+      updateUserBox();
       showGate(false);
       try{
         if(!sessionStorage.getItem('access_logged')){ recordAccess(user); sessionStorage.setItem('access_logged','1'); }
