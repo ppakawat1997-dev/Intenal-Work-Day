@@ -164,6 +164,10 @@
   .st-offer{background:var(--green-soft); color:var(--green);}
   .st-hired{background:var(--green); color:#fff;}
   .st-rejected{background:var(--red-soft); color:var(--red);}
+  .stage-cell{position:relative; display:inline-flex; align-items:center;}
+  .stage-select{appearance:none; -webkit-appearance:none; border:1px solid transparent; border-radius:20px; font-size:11px; font-weight:600; padding:4px 25px 4px 11px; cursor:pointer; font-family:inherit; white-space:nowrap;}
+  .stage-select:hover{filter:brightness(.97); outline:1px solid var(--accent-mid);}
+  .stage-caret{position:absolute; right:8px; font-size:13px; pointer-events:none; opacity:.65;}
 
   .empty{padding:44px 16px; text-align:center; color:var(--text3); font-size:13px;}
   .empty i{font-size:32px; display:block; margin-bottom:10px; color:var(--border);}
@@ -873,7 +877,7 @@ function renderCandidates(){
       <div class="cand-num">${i+1}</div>
       <div><div class="cand-name">${esc(c.name)}</div><div class="cand-sub">${esc(c.email||'')}</div></div>
       <div class="cell col-pos">${esc(c.position)}</div>
-      <div class="col-stage"><span class="badge st-${c.stage}">${stageLabel(c.stage)}</span></div>
+      <div class="col-stage" onclick="event.stopPropagation()"><span class="stage-cell"><select class="stage-select st-${c.stage}" title="เปลี่ยนสถานะ" onchange="changeStage(${c.id},this.value)">${stageOptions(c.stage)}</select><i class="ti ti-chevron-down stage-caret"></i></span></div>
       <div class="c cell col-int">${n}</div>
       <div class="c"><span class="score-pill ${scoreClass(v)}">${fmtScore(v)}</span></div>
       <div class="c">${vd?`<span class="verdict v-${vd.k}">${vd.level}</span>`:'<span class="cell">—</span>'}</div>
@@ -881,6 +885,14 @@ function renderCandidates(){
   }).join('');
 }
 function stageLabel(s){ return {applied:'Applied',screening:'Screening',interview:'Interview',kiv:'Keep in View',offer:'Offer',hired:'Hired',rejected:'Rejected'}[s]||s; }
+const STAGES=[['applied','Applied'],['screening','Screening'],['interview','Interview'],['kiv','Keep in View'],['offer','Offer'],['hired','Hired'],['rejected','Rejected']];
+function stageOptions(sel){ return STAGES.map(([v,l])=>`<option value="${v}"${v===sel?' selected':''}>${l}</option>`).join(''); }
+function changeStage(id,val){
+  const c=candidates.find(x=>x.id===id); if(!c) return;
+  if(c.stage===val) return;
+  c.stage=val; c.updatedAt=Date.now();
+  saveData(); renderCandidates(); updateBadges();
+}
 
 function openDetail(id){
   const c=candidates.find(x=>x.id===id); if(!c) return;
